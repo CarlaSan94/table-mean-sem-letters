@@ -1,5 +1,4 @@
-_# Pipeline outputs:
-_# 1) ttest_all_pairs.csv -> 2) statistical_letters_sequential.csv -> 3) mean_sem_with_letters.csv__
+_Pipeline outputs: 1) ttest_all_pairs.csv -> 2) statistical_letters_sequential.csv -> 3) mean_sem_with_letters.csv_
 
 **Table Mean ± SEM with Statistical Letters (Metabolomics)**
 
