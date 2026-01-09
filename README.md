@@ -43,3 +43,11 @@ Treatment	Experimental condition (A–I)
 Replicate	Replicate index (1–3)
 Value	Measured abundance
 ⚠️ This dataset is synthetic and provided for demonstration purposes only
+
+**Output**
+The main output is a CSV table where each cell contains:
+**Mean ± SEMᵃ**
+
+Example:
+0.00123 ± 0.00015ᵇ
+The superscript letters indicate statistical grouping according to Tukey HSD.
