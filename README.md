@@ -1,55 +1,79 @@
-_Pipeline outputs: 1) ttest_all_pairs.csv -> 2) statistical_letters_sequential.csv -> 3) mean_sem_with_letters.csv_
+_Pipeline outputs: (1) ttest_all_pairs.csv → (2) statistical_letters_sequential.csv → (3) mean_sem_with_letters.csv_
 
-**Table Mean ± SEM with Statistical Letters (Metabolomics)**
+# Table Mean ± SEM with Statistical Letters (Metabolomics) — Python
 
-**Objective**
-This repository provides a reproducible pipeline to generate publication-ready tables
-reporting Mean ± SEM with statistical letters for metabolomics datasets.
+## Objective
+This repository provides a reproducible pipeline to generate publication-ready summary tables
+reporting **Mean ± SEM** with **statistical grouping letters** for metabolomics (or other quantitative)
+datasets organised in tidy/long format.
 
 The workflow is designed to support:
 - clear statistical comparison across multiple experimental conditions
-- compact representation of significant differences
-- direct usability in scientific manuscripts and theses
+- compact representation of significant differences via letter-based grouping
+- direct usability in scientific manuscripts, theses, and supplementary materials
 
-**Scope**
+## Scope
 The code:
-- computes mean and standard error of the mean (SEM) for each metabolite and treatment
-- performs multiple comparison testing
-- assigns compact letter displays (e.g. a, b, c) to indicate statistically homogeneous groups
-- exports a final formatted table (Mean ± SEMᵃ) ready for reporting
-The focus of this repository is table generation, not visualization or multivariate analysis.
+- computes **mean** and **standard error of the mean (SEM)** for each metabolite × treatment group
+- performs **pairwise statistical comparisons** between treatments for each metabolite
+- assigns **compact letter displays** (e.g., a, b, c) such that treatments sharing ≥1 letter are not
+  significantly different under the chosen α
+- exports a final formatted table where each cell contains **Mean ± SEM** plus superscript letters
+  (e.g., `1.23e-03 ± 2.10e-04ᵃᵇ`)
 
-**Statistical Approach**
-- For each metabolite, a one-way ANOVA is implicitly assumed
-- Tukey HSD post-hoc test is used for pairwise comparisons
-- Treatments sharing at least one letter are not significantly different
-- Significance level: α = 0.05
-This approach follows standard practice in plant biology, metabolomics, and life-science research.
+The focus of this repository is **table generation** (not visualisation, PCA, or multivariate modelling).
 
-**Dataset**
-The repository includes a synthetic example dataset to allow full reproducibility without sharing real experimental data.
+## Statistical approach (current implementation)
+- For each metabolite, all treatment pairs are compared using an **independent two-sample t-test**
+  (`scipy.stats.ttest_ind`).
+- **Significance threshold:** α = 0.05 (configurable).
+- Letters are assigned from the pairwise p-value matrix:
+  - groups sharing at least one letter are **not significantly different**
+  - groups with no letters in common are **significantly different**
+  
+**Important assumptions:**
+- independent replicates within and across treatments
+- (if using the default t-test) **equal variances** between groups  
+  *If this is not appropriate, consider switching to Welch’s t-test (recommended for many omics datasets).*
+- multiple testing inflation can occur when analysing many metabolites; consider applying a correction
+  strategy if required by your reporting standards.
+
+## Dataset
+A synthetic example dataset is included to allow full reproducibility without sharing real experimental data.
+
+**File:** `data/metabolomics_example_A-I_tidy.csv`
 
 **Dataset characteristics**
-- Format: tidy / long
-- Treatments anonymized as A–I
+- format: tidy / long
+- treatments anonymised as A–I
 - 3 replicates per treatment
-- Values generated to mimic realistic metabolomics variability
+- values generated to mimic realistic metabolomics variability
 
-**File:**
-data/metabolomics_example_A-I_tidy.csv
+**Required columns**
+| Column     | Description                                |
+|-----------|--------------------------------------------|
+| Metabolite| Metabolite name / feature identifier       |
+| Treatment | Experimental condition (e.g., A–I)         |
+| Replicate | Replicate index (e.g., 1–3)                |
+| Value     | Measured abundance (numeric)               |
 
-Columns
-Column	Description
-Metabolite	Metabolite name
-Treatment	Experimental condition (A–I)
-Replicate	Replicate index (1–3)
-Value	Measured abundance
-⚠️ This dataset is synthetic and provided for demonstration purposes only
+⚠️ This dataset is synthetic and provided for demonstration only.
 
-**Output**
-The main output is a CSV table where each cell contains:
-**Mean ± SEMᵃ**
+## How to run
+1. Open `table_Mean±SEM_letters.ipynb` in Jupyter.
+2. Ensure the input CSV path is correct.
+3. Run cells sequentially to generate outputs.
 
-Example:
-0.00123 ± 0.00015ᵇ
-The superscript letters indicate statistical grouping according to Tukey HSD.
+## Outputs
+- `ttest_all_pairs.csv`  
+  Pairwise p-values for each metabolite across all treatment pairs.
+- `statistical_letters_sequential.csv`  
+  Compact letter display table (letters per metabolite × treatment).
+- `mean_sem_with_letters.csv`  
+  Final publication-ready table (Mean ± SEM with superscript letters).
+
+Example cell format:
+`0.00123 ± 0.00015ᵇ`
+
+## Citation
+If you use this pipeline, please cite the associated protocols.io protocol (DOI will be added after publication).
